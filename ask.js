@@ -19,24 +19,114 @@
   });
 })();
 
-/* 간편 상담 양식: 페이지를 떠나지 않고 접수하고, 결과를 단추 옆에 알려 준다. */
+/* 휴대폰 상담 창(아래에서 올라오는 창): 손잡이와 제목 부분을 아래로 끌어 닫는다 */
+(function () {
+  var box = document.getElementById('ask');
+  var head = box && box.querySelector('.ask-head');
+  if (!head || !window.PointerEvent || !window.matchMedia) return;
+  var phone = window.matchMedia('(max-width: 560px)');
+  var id = null, y0 = 0, t0 = 0, dy = 0;
+  head.addEventListener('pointerdown', function (e) {
+    if (!phone.matches || id !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    id = e.pointerId; y0 = e.clientY; t0 = Date.now(); dy = 0;
+    head.setPointerCapture(id);
+    box.style.transition = 'none';
+  });
+  head.addEventListener('pointermove', function (e) {
+    if (e.pointerId !== id) return;
+    dy = e.clientY - y0;
+    // 위로 끌면 뻑뻑하게 조금만 따라온다
+    box.style.transform = 'translateY(' + (dy > 0 ? dy : dy / 8) + 'px)';
+  });
+  function end(e) {
+    if (e.pointerId !== id) return;
+    id = null;
+    var fast = dy > 16 && dy / Math.max(1, Date.now() - t0) > 0.4;
+    var close = e.type === 'pointerup' && (fast || dy > box.offsetHeight * 0.3);
+    box.style.transition = '';
+    box.getBoundingClientRect();
+    box.style.transform = '';
+    if (close) box.close();
+  }
+  head.addEventListener('pointerup', end);
+  head.addEventListener('pointercancel', end);
+})();
+
+/* 간편 상담 양식: 빠뜨린 칸은 그 칸 아래에 알려 주고, 페이지를 떠나지 않고 접수한다. */
 (function () {
   var form = document.querySelector('[data-consult]');
   if (!form || !window.fetch || !window.FormData) return;
+  form.noValidate = true;   // 브라우저 말풍선 대신 칸 아래 안내를 쓴다(이 스크립트가 없으면 말풍선이 그대로 나온다)
   var msg = form.querySelector('.form-msg');
   var btn = form.querySelector('button[type="submit"]');
-  function say(text, bad) {
+  var label = btn.querySelector('.btn-label');
+  var idle = label.textContent;
+  var sending = false;
+
+  function say(text, kind) {
     msg.textContent = text;
-    msg.classList.toggle('is-bad', !!bad);
+    msg.classList.toggle('is-bad', kind === 'bad');
+    msg.classList.toggle('sr', kind === 'quiet');   // 진행 중 안내는 단추에 보이므로 화면 읽기 프로그램에만
   }
+
+  var checks = {
+    'c-name': function (el) { return el.value.trim() ? '' : '성함을 입력해 주세요.'; },
+    'c-tel': function (el) {
+      if (!el.value.trim()) return '전화번호를 입력해 주세요.';
+      return el.value.replace(/\D/g, '').length >= 8 ? '' : '전화번호를 다시 확인해 주세요. 예: 010-1234-5678';
+    },
+    'c-email': function (el) { return el.validity.typeMismatch ? '이메일 주소를 다시 확인해 주세요. 예: name@example.com' : ''; },
+    'c-topic': function (el) { return el.value ? '' : '상담 분야를 선택해 주세요.'; },
+    'c-msg': function (el) { return el.value.trim() ? '' : '궁금하신 점을 적어 주세요.'; },
+    'c-agree': function (el) { return el.checked ? '' : '개인정보 수집·이용에 동의하셔야 접수할 수 있습니다.'; }
+  };
+  var fields = Object.keys(checks).map(function (k) { return document.getElementById(k); }).filter(Boolean);
+
+  function check(el) {
+    var text = checks[el.id](el);
+    var err = document.getElementById(el.id + '-err');
+    err.textContent = text;
+    err.hidden = !text;
+    if (text) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+    return !text;
+  }
+  fields.forEach(function (el) {
+    // 이미 오류가 떠 있는 칸은 고치는 즉시 사라지고, 이메일·전화번호 형식은 칸을 떠날 때 본다
+    el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', function () {
+      if (el.hasAttribute('aria-invalid')) check(el);
+    });
+    if (el.id === 'c-email' || el.id === 'c-tel') {
+      el.addEventListener('blur', function () { if (el.value.trim()) check(el); });
+    }
+  });
+
+  function busy(on) {
+    sending = on;
+    // disabled 를 쓰면 키보드 초점이 사라지므로 aria-disabled 로 막는다
+    if (on) { btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('aria-busy', 'true'); }
+    else { btn.removeAttribute('aria-disabled'); btn.removeAttribute('aria-busy'); }
+    label.textContent = on ? '접수 중…' : idle;
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    btn.disabled = true;
-    say('접수하는 중입니다…');
+    if (sending) return;
+    var bad = fields.filter(function (el) { return !check(el); });
+    if (bad.length) {
+      say('');
+      bad[0].focus({ preventScroll: true });
+      (bad[0].closest('.field, .agree') || bad[0]).scrollIntoView({ block: 'center' });
+      return;
+    }
+    busy(true);
+    say('접수하는 중입니다.', 'quiet');
     // 한글 항목 이름이 깨지지 않도록 JSON 으로 보내고, 비워 둔 칸(이메일 등)은 보내지 않는다
     var data = {};
     new FormData(form).forEach(function (v, k) { if (String(v).trim() !== '') data[k] = v; });
-    fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
+    var stop = window.AbortController ? new AbortController() : null;
+    var late = false;
+    var timer = setTimeout(function () { late = true; if (stop) stop.abort(); }, 20000);
+    fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: stop ? stop.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d.success) throw new Error(d.message || 'fail');
@@ -44,9 +134,10 @@
         say('접수되었습니다. 확인하는 대로 연락드리겠습니다.');
       })
       .catch(function () {
-        say('접수하지 못했습니다. 잠시 뒤 다시 시도하시거나 031-8023-9870으로 전화해 주세요.', true);
+        say(late ? '응답이 늦어 접수되었는지 확인하지 못했습니다. 031-8023-9870으로 전화해 주세요.'
+                 : '접수하지 못했습니다. 잠시 뒤 다시 시도하시거나 031-8023-9870으로 전화해 주세요.', 'bad');
       })
-      .then(function () { btn.disabled = false; });
+      .then(function () { clearTimeout(timer); busy(false); });
   });
 })();
 
