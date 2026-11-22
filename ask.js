@@ -87,7 +87,10 @@
     var err = document.getElementById(el.id + '-err');
     err.textContent = text;
     err.hidden = !text;
-    if (text) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+    [el, el.id === 'c-topic' ? form.querySelector('.chips') : null].forEach(function (x) {
+      if (!x) return;
+      if (text) x.setAttribute('aria-invalid', 'true'); else x.removeAttribute('aria-invalid');
+    });
     return !text;
   }
   fields.forEach(function (el) {
@@ -99,6 +102,26 @@
       el.addEventListener('blur', function () { if (el.value.trim()) check(el); });
     }
   });
+
+  // 넓은 화면의 상담 분야 칩: 고른 값을 목록(select)에 옮겨 담는다
+  var topic = document.getElementById('c-topic');
+  var chips = form.querySelector('.chips');
+  if (topic && chips) {
+    var radios = [].slice.call(chips.querySelectorAll('input'));
+    chips.hidden = false;
+    form.classList.add('has-chips');
+    var sync = function () { radios.forEach(function (r) { r.checked = r.value === topic.value; }); };
+    radios.forEach(function (r) {
+      r.addEventListener('change', function () { topic.value = r.value; topic.dispatchEvent(new Event('change', { bubbles: true })); });
+    });
+    topic.addEventListener('change', sync);
+    form.addEventListener('reset', function () { setTimeout(sync); });
+    window.addEventListener('pageshow', sync);
+  }
+  function focusField(el) {
+    var first = el === topic && chips && getComputedStyle(topic).display === 'none' ? chips.querySelector('input') : el;
+    first.focus({ preventScroll: true });
+  }
 
   function busy(on) {
     sending = on;
@@ -114,7 +137,7 @@
     var bad = fields.filter(function (el) { return !check(el); });
     if (bad.length) {
       say('');
-      bad[0].focus({ preventScroll: true });
+      focusField(bad[0]);
       (bad[0].closest('.field, .agree') || bad[0]).scrollIntoView({ block: 'center' });
       return;
     }
