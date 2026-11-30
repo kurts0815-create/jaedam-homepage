@@ -846,3 +846,14 @@ input, select, textarea, button { letter-spacing: inherit; }
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
   .chip:hover input:not(:checked) + span { border-color: var(--blue); color: var(--blue); }
 }
+
+/* 약도 2026-11-30 (5): 판교역 강조 */
+.map .m-station { font-size: 19px; font-weight: 800; fill: var(--blue); }
+@media (max-width: 560px) { .map .m-station { font-size: 22px; } }
+/* 간편 상담 (5): 상담 분야 띠 세 개를 한 판으로 */
+@media (min-width: 901px) {
+  .has-chips .chips { gap: 6px; padding: 6px; border-radius: 12px; background: var(--wash); }
+  .chip-row { padding: 0; border-radius: 0; background: none; }
+  .chips[aria-invalid="true"] .chip-row { box-shadow: none; }
+  .chips[aria-invalid="true"] { box-shadow: inset 0 0 0 1px rgb(179 38 30 / 0.35); }
+}
