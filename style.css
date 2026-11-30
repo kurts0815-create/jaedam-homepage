@@ -860,3 +860,5 @@ input, select, textarea, button { letter-spacing: inherit; }
 /* 간편 상담 (6): 접수 단추는 입력칸 오른쪽 끝에 맞춤, 안내 문구는 그 왼쪽 */
 .consult .form-foot { justify-content: flex-end; }
 .consult .form-msg { order: -1; }
+.map .m-exit { font-size: 14px; font-weight: 700; fill: #5a7fb5; }   /* 1번 출구: 판교역보다 옅은 파랑 */
+@media (max-width: 560px) { .map .m-exit { font-size: 17px; } }
