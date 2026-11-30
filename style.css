@@ -744,25 +744,27 @@ input, select, textarea, button { letter-spacing: inherit; }
   .consult .field input:hover:not(:focus-visible), .consult .field select:hover:not(:focus-visible), .consult .field textarea:hover:not(:focus-visible) { background-color: #e6ecf3; }
 }
 
-/* 상담 분야 칩: 넓은 화면에서만. 좁은 화면은 목록이 더 짧고 편하다 */
-.chips { display: none; }
-@media (min-width: 901px) {
-  .consult .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 16px; }
-  .field-topic { grid-column: 1 / -1; }
-  .has-chips #c-topic { display: none; }
-  .has-chips .chips { display: grid; gap: 10px; }
-  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .chip-cap { flex: none; width: 7em; font-size: 0.875rem; color: var(--muted); }
-  .chip { position: relative; cursor: pointer; }
-  .chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; min-height: 0; opacity: 0; cursor: pointer; }
-  .chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--field); color: var(--body); font-size: 0.9375rem; font-weight: 600; transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out); }
-  .chip input:checked + span { background: var(--blue); color: var(--paper); }
-  .chip input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .chip:active span { transform: scale(0.97); }
-  .chips[aria-invalid="true"] .chip span { box-shadow: inset 0 0 0 1px rgb(179 38 30 / 0.35); }
-}
-@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
-  .chip:hover input:not(:checked) + span { background: var(--pale); color: var(--blue); }
-}
 @media (max-width: 560px) { .consult .form { padding: 28px 20px; border-radius: 20px; } }
-@media (prefers-reduced-motion: reduce) { .chip span { transition: none; } .chip:active span { transform: none; } }
+
+/* ---------- 단순하게(2026-11-30): 표는 선·밑줄 없이, 폼은 판 없이 흰 칸, 약도는 장식 빼기 ---------- */
+.facts > div { padding-block: 9px; border-top: 0; }
+.facts > div:last-child { border-bottom: 0; }
+.facts dd a { color: inherit; text-decoration: none; transition: color 160ms ease; }
+@media (hover: hover) and (pointer: fine) { .facts dd a:hover { color: var(--blue); } }
+.facts dd a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 2px; }
+
+.consult-head { text-align: left; }
+.consult .form-foot { justify-content: flex-start; }
+.consult .form { padding: 0; border-radius: 0; background: none; }
+.consult .field input, .consult .field select, .consult .field textarea { background-color: var(--paper); border-color: var(--line); border-radius: 8px; }
+.consult .field input:focus-visible, .consult .field select:focus-visible, .consult .field textarea:focus-visible { border-color: var(--blue); }
+@media (hover: hover) and (pointer: fine) {
+  .consult .field input:hover:not(:focus-visible), .consult .field select:hover:not(:focus-visible), .consult .field textarea:hover:not(:focus-visible) { background-color: var(--paper); border-color: #b4c0cf; }
+}
+@media (max-width: 560px) { .consult .form { padding: 0; border-radius: 0; } }
+
+.map .m-zebra { fill: #b4c0cf; }
+.profile .more a { color: var(--ink); text-decoration: none; transition: color 160ms ease; }
+.profile .more a::after { content: "→"; display: inline-block; margin-left: 6px; transition: transform 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .profile .more a:hover { color: var(--blue); } .profile .more a:hover::after { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .profile .more a::after { transition: none; } }
