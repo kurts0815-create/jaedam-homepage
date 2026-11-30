@@ -775,3 +775,25 @@ input, select, textarea, button { letter-spacing: inherit; }
 .m-start { fill: var(--blue); stroke: none; }
 .m-hoban { fill: #c3d1e5; }
 .map .m-hoban-t { font-weight: 800; stroke: none; }
+
+/* 상담 분야 단추(2026-11-30 되살림): 넓은 화면만. 흰 칸과 같은 모양(흰 바탕, 얇은 테두리, 모서리 8px) */
+.chips { display: none; }
+@media (min-width: 901px) {
+  .field-topic { grid-column: 1 / -1; }
+  .has-chips #c-topic { display: none; }
+  .has-chips .chips { display: grid; gap: 10px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip-cap { flex: none; width: 7em; font-size: 0.875rem; color: var(--muted); }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; min-height: 0; opacity: 0; cursor: pointer; }
+  .chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font-size: 0.9375rem; font-weight: 500; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out); }
+  .chip input:checked + span { background: var(--blue); border-color: var(--blue); color: var(--paper); font-weight: 600; }
+  .chip input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .chip:active span { transform: scale(0.97); }
+  .chips[aria-invalid="true"] .chip input:not(:checked) + span { border-color: rgb(179 38 30 / 0.45); }
+}
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .chip:hover input:not(:checked) + span { border-color: var(--blue); color: var(--blue); }
+}
+@media (prefers-reduced-motion: reduce) { .chip span { transition: none; } .chip:active span { transform: none; } }
+@media (min-width: 901px) { .consult .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
