@@ -735,7 +735,6 @@ input, select, textarea, button { letter-spacing: inherit; }
 
 /* ---------- 간편 상담: 옅은 바탕 위 흰 판, 칸은 선 없이 채움 ---------- */
 :root { --field: #eef2f7; }
-#visit + #consult { padding-top: 0; }   /* 오시는 길과 같은 바탕이 이어지므로 여백이 두 배가 되지 않게 */
 .consult .form { padding: 40px; border-radius: 24px; background: var(--paper); }
 .consult .field input, .consult .field select, .consult .field textarea { background-color: var(--field); border-color: transparent; }
 .consult .field input:focus-visible, .consult .field select:focus-visible, .consult .field textarea:focus-visible { background-color: var(--paper); border-color: var(--blue); }
@@ -797,3 +796,15 @@ input, select, textarea, button { letter-spacing: inherit; }
 }
 @media (prefers-reduced-motion: reduce) { .chip span { transition: none; } .chip:active span { transform: none; } }
 @media (min-width: 901px) { .consult .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* 약도 2026-11-30 (2): 실선 경로 + 삼각 화살촉, 목적지 건물 강조, 호반메트로큐브는 주차타워 */
+.m-route { stroke-width: 4; stroke-dasharray: none; stroke-linecap: round; }
+.m-arrow { fill: var(--blue); stroke: none; }
+.m-start { fill: var(--paper); stroke: var(--blue); stroke-width: 3; }
+.m-goal { fill: var(--paper); stroke: var(--blue); stroke-width: 2; }
+.m-hoban { fill: #c3d1e5; }
+.m-deck { fill: none; stroke: #e4ebf4; stroke-width: 2; }
+.m-psign { fill: var(--blue); }
+.map .m-psign-t { fill: var(--paper); font-size: 17px; font-weight: 800; stroke: none; }
+.map .m-hoban-t { font-weight: 800; }
+.map .m-hoban-p { font-size: 15px; font-weight: 700; fill: var(--blue); }
