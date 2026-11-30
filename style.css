@@ -768,3 +768,10 @@ input, select, textarea, button { letter-spacing: inherit; }
 .profile .more a::after { content: "→"; display: inline-block; margin-left: 6px; transition: transform 200ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .profile .more a:hover { color: var(--blue); } .profile .more a:hover::after { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) { .profile .more a::after { transition: none; } }
+
+/* 약도 2026-11-30: 걷는 길은 점선, 끝은 꺾쇠, 출발은 작은 점. 호반메트로큐브는 진한 칸 */
+.m-route { stroke-width: 4; stroke-dasharray: 0 8; stroke-linecap: round; }
+.m-arrow { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.m-start { fill: var(--blue); stroke: none; }
+.m-hoban { fill: #c3d1e5; }
+.map .m-hoban-t { font-weight: 800; stroke: none; }
