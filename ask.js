@@ -76,7 +76,7 @@
       return el.value.replace(/\D/g, '').length >= 8 ? '' : '전화번호를 다시 확인해 주세요. 예: 010-1234-5678';
     },
     'c-email': function (el) { return el.validity.typeMismatch ? '이메일 주소를 다시 확인해 주세요. 예: name@example.com' : ''; },
-    'c-topic': function (el) { return el.value ? '' : '상담 분야를 선택해 주세요.'; },
+    'c-topic': function (el) { return (topicValue ? topicValue() : el.value) ? '' : '상담 분야를 하나 이상 선택해 주세요.'; },
     'c-msg': function (el) { return el.value.trim() ? '' : '궁금하신 점을 적어 주세요.'; },
     'c-agree': function (el) { return el.checked ? '' : '개인정보 수집·이용에 동의하셔야 접수할 수 있습니다.'; }
   };
@@ -103,20 +103,29 @@
     }
   });
 
-  // 넓은 화면의 상담 분야 칩: 고른 값을 목록(select)에 옮겨 담는다
+  // 상담 분야 단추(중복 선택): 고른 값을 쉼표로 이어 숨은 칸 "상담 분야"에 담는다. 목록(select)은 스크립트가 없을 때만 쓰인다
   var topic = document.getElementById('c-topic');
   var chips = form.querySelector('.chips');
+  var topicValue = null;
   if (topic && chips) {
-    var radios = [].slice.call(chips.querySelectorAll('input'));
+    var boxes = [].slice.call(chips.querySelectorAll('input'));
+    var picked = document.createElement('input');
+    picked.type = 'hidden';
+    picked.name = topic.name;
+    topic.removeAttribute('name');
+    topic.required = false;
+    topic.parentNode.insertBefore(picked, topic);
     chips.hidden = false;
     form.classList.add('has-chips');
-    var sync = function () { radios.forEach(function (r) { r.checked = r.value === topic.value; }); };
-    radios.forEach(function (r) {
-      r.addEventListener('change', function () { topic.value = r.value; topic.dispatchEvent(new Event('change', { bubbles: true })); });
-    });
-    topic.addEventListener('change', sync);
-    form.addEventListener('reset', function () { setTimeout(sync); });
+    topicValue = function () { return picked.value; };
+    var sync = function () {
+      picked.value = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }).join(', ');
+      if (topic.hasAttribute('aria-invalid')) check(topic);
+    };
+    boxes.forEach(function (b) { b.addEventListener('change', sync); });
+    form.addEventListener('reset', function () { boxes.forEach(function (b) { b.checked = false; }); setTimeout(sync); });
     window.addEventListener('pageshow', sync);
+    sync();
   }
   function focusField(el) {
     var first = el === topic && chips && getComputedStyle(topic).display === 'none' ? chips.querySelector('input') : el;
